@@ -79,12 +79,12 @@ function List({ className, ...props }) {
 }
 
 function ListItem({ className, ...props }) {
-  return <li className={cn('text-text-body flex items-start gap-3 text-sm', className)} {...props} />;
+  return <li className={cn('text-text-body flex items-start gap-3 text-base', className)} {...props} />;
 }
 
 function Separator({ children = 'Upgrade to access', className, ...props }) {
   return (
-    <div className={cn('text-text-muted flex items-center gap-3 text-sm', className)} {...props}>
+    <div className={cn('text-text-muted flex items-center gap-3 text-sm mb-3.5', className)} {...props}>
       <span className="bg-border h-[1px] flex-1" />
       <span className="text-text-muted shrink-0">{children}</span>
       <span className="bg-border h-[1px] flex-1" />

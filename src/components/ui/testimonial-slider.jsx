@@ -1,42 +1,47 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Quote } from 'lucide-react';
+import phnomLeabImg from '../../assets/Phnom_Leab.jpeg';
+import hcKhmerImg from '../../assets/HC_Khmer.jpeg';
+import kosignImg from '../../assets/Kosign.png';
+import hotTechImg from '../../assets/Hot_Tech.png';
+import hrdImg from '../../assets/HRD.png';
 
 const testimonials = [
   {
     id: 1,
     quote: 'WeBill365 transformed how we handle billing. Real-time tracking and virtual accounts saved us hours every week.',
-    name: 'Sopheap Chheng',
-    username: 'Finance Manager, MFI',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
+    name: 'Phnom Leab',
+    username: 'Printing & Production',
+    avatar: phnomLeabImg,
   },
   {
     id: 2,
     quote: 'The KHQR integration is a game-changer. Our tenants can now pay rent by scanning a simple QR code.',
-    name: 'Dara Keo',
-    username: 'Property Manager',
-    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face',
+    name: 'HC Khmer',
+    username: 'Express Service',
+    avatar: hcKhmerImg,
   },
   {
     id: 3,
     quote: 'We send over 500 bills a month via SMS and Telegram. WeBill365 handles it all seamlessly.',
-    name: 'Chanthy Sok',
-    username: 'CEO, EdTech Startup',
-    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face',
+    name: 'Kosign',
+    username: 'Technology & IT Solutions',
+    avatar: kosignImg,
   },
   {
     id: 4,
     quote: 'Setting up was quick, and the customer support team walked us through every step. Highly recommended!',
-    name: 'Visal Prum',
-    username: 'Operations Director',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face',
+    name: 'Hot Tech',
+    username: 'Computer Networking Service',
+    avatar: hotTechImg,
   },
   {
     id: 5,
     quote: 'The reporting dashboard gives us clear visibility into payments. No more chasing invoices manually.',
-    name: 'Kunthea Meas',
-    username: 'Accounting Lead',
-    avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face',
+    name: 'Korean Software HRD Center',
+    username: 'Education',
+    avatar: hrdImg,
   },
 ];
 

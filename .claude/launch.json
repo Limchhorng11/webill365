@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "webill365-dev",
+      "runtimeExecutable": "/Users/limchhorng/.nvm/versions/node/v22.18.0/bin/node",
+      "runtimeArgs": ["node_modules/.bin/vite"],
+      "port": 5173
+    },
+    {
+      "name": "webill365-preview",
+      "runtimeExecutable": "/Users/limchhorng/.nvm/versions/node/v22.18.0/bin/node",
+      "runtimeArgs": ["node_modules/.bin/vite", "preview"],
+      "port": 4173
+    }
+  ]
+}

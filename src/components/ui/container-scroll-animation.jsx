@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
-import { useScroll, useTransform, motion } from "framer-motion";
+import { useScroll, useTransform, motion, useSpring } from "framer-motion";
 
 export const ContainerScroll = ({ titleComponent, children }) => {
   const containerRef = useRef(null);
@@ -23,13 +23,22 @@ export const ContainerScroll = ({ titleComponent, children }) => {
     return isMobile ? [0.7, 0.9] : [1.05, 1];
   };
 
-  const rotate = useTransform(scrollYProgress, [0, 1], [20, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], scaleDimensions());
-  const translate = useTransform(scrollYProgress, [0, 1], [0, -100]);
+  const rotateRaw = useTransform(scrollYProgress, [0, 1], [20, 0]);
+  const scaleRaw = useTransform(scrollYProgress, [0, 1], scaleDimensions());
+  const translateRaw = useTransform(scrollYProgress, [0, 1], [0, -100]);
+
+  // Desktop: smooth spring, Mobile/Tablet: snappy spring (removes jitter without lag)
+  const desktopSpring = { stiffness: 300, damping: 40, mass: 0.5 };
+  const mobileSpring = { stiffness: 500, damping: 50, mass: 0.3 };
+  const springConfig = isMobile ? mobileSpring : desktopSpring;
+
+  const rotate = useSpring(rotateRaw, springConfig);
+  const scale = useSpring(scaleRaw, springConfig);
+  const translate = useSpring(translateRaw, springConfig);
 
   return (
     <div
-      className="h-[52rem] md:h-[68rem] flex items-start justify-center relative p-2 md:p-10"
+      className="h-[60rem] sm:h-[68rem] md:h-[76rem] lg:h-[80rem] flex items-start justify-center relative p-2 md:p-10"
       ref={containerRef}
     >
       <div
@@ -69,7 +78,7 @@ export const Card = ({ rotate, scale, children }) => {
         boxShadow:
           "0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003",
       }}
-      className="max-w-5xl mt-8 mx-auto h-[28rem] md:h-[38rem] w-full border-4 border-[#6C6C6C] p-2 md:p-4 bg-[#222222] rounded-[30px] shadow-2xl"
+      className="max-w-5xl -mt-[70px] md:mt-8 mx-auto h-[34rem] sm:h-[38rem] md:h-[36.5rem] lg:h-[40.5rem] w-full border-4 border-[#6C6C6C] p-2 md:p-4 bg-[#222222] rounded-[30px] shadow-2xl"
     >
       <div className="h-full w-full overflow-hidden rounded-2xl bg-white">
         {children}

@@ -37,12 +37,14 @@ export default function Navbar() {
   const selectLang = (code) => { setActiveLang(code); setLangOpen(false); };
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? 'bg-white/80 backdrop-blur-xl' : ''}`}>
-      <nav aria-label="Global" className="flex items-center justify-between p-4 sm:p-6 lg:px-8 max-w-7xl mx-auto">
+    <header className="fixed inset-x-0 top-0 z-50">
+      {/* Background layer — separate so backdrop-blur doesn't create stacking context over dropdown */}
+      <div className={`absolute inset-0 transition-all duration-300 ${scrolled ? 'bg-white/80 backdrop-blur-xl' : ''}`} />
+      <nav aria-label="Global" className="relative flex items-center justify-between p-4 sm:p-6 lg:px-8 max-w-7xl mx-auto">
         {/* Logo — left */}
-        <div className="flex lg:flex-1">
+        <div className="flex lg:flex-1 min-w-0">
           <a href="/" className="-m-1.5 p-1.5">
-            <img src="/assets/logo/webill365xppcbank-logo.svg" alt="WeBill365 x PPCBank" className="h-6 sm:h-7 w-auto" />
+            <img src="/assets/logo/webill365xppcbank-logo.svg" alt="WeBill365 x PPCBank" className="h-5 sm:h-6 md:h-7 w-auto max-w-[200px] sm:max-w-none" />
           </a>
         </div>
 
@@ -107,8 +109,8 @@ export default function Navbar() {
           {/* Panel */}
           <div className="fixed inset-y-0 right-0 w-full max-w-sm bg-white px-6 py-6 shadow-xl overflow-y-auto animate-slide-up">
             <div className="flex items-center justify-between">
-              <a href="/" className="-m-1.5 p-1.5">
-                <img src="/assets/logo/webill365xppcbank-logo.svg" alt="WeBill365 x PPCBank" className="h-6 w-auto" />
+              <a href="/" className="-m-1.5 p-1.5 min-w-0 flex-1">
+                <img src="/assets/logo/webill365xppcbank-logo.svg" alt="WeBill365 x PPCBank" className="h-5 w-auto max-w-[200px]" />
               </a>
               <button
                 type="button"

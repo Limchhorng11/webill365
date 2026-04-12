@@ -12,7 +12,6 @@ const plans = [
     buttonText: 'Try for free',
     sections: [
       {
-        label: 'Free',
         items: [
           'Installation, Training, and Customer Support',
           'Invoice Customization',
@@ -21,7 +20,7 @@ const plans = [
       {
         label: 'Bill delivery method',
         items: [
-          '$0.06 charge per SMS',
+          '$0.08 charge per Local SMS',
           'Free bills delivery via email, telegram and app push',
         ],
       },
@@ -37,7 +36,6 @@ const plans = [
     buttonText: 'Try for free',
     sections: [
       {
-        label: 'Free',
         items: [
           'Installation, Training, and Customer Support',
           'Invoice Customization',
@@ -46,7 +44,7 @@ const plans = [
       {
         label: 'Bill delivery method',
         items: [
-          '$0.06 charge per SMS',
+          '$0.08 charge per Local SMS',
           'Free bills delivery via email, telegram and app push',
         ],
       },
@@ -61,7 +59,6 @@ const plans = [
     buttonText: 'Contact us',
     sections: [
       {
-        label: 'Free',
         items: [
           'Installation, Training, and Customer Support',
           'Invoice Customization',
@@ -127,12 +124,7 @@ export default function Pricing() {
               <PricingCard.Body>
                 {plan.sections.map((section, sIdx) => (
                   <div key={sIdx}>
-                    {sIdx > 0 && <PricingCard.Separator children={section.label} />}
-                    {sIdx === 0 && (
-                      <PricingCard.Description className="mb-3 font-semibold uppercase tracking-wider text-text-heading">
-                        {section.label}
-                      </PricingCard.Description>
-                    )}
+                    {section.label && <PricingCard.Separator children={section.label} />}
                     <PricingCard.List>
                       {section.items.map((item, iIdx) => {
                         const text = typeof item === 'string' ? item : item.text;
