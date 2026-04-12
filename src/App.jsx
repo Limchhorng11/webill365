@@ -1,6 +1,7 @@
 import Navbar from './components/Navbar/Navbar';
 import Hero from './components/Hero/Hero';
 import ValueProposition from './components/ValueProposition/ValueProposition';
+import IndustriesShowcase from './components/IndustriesShowcase/IndustriesShowcase';
 import AccessAnywhere from './components/AccessAnywhere/AccessAnywhere';
 import Industries from './components/Industries/Industries';
 import Pricing from './components/Pricing/Pricing';
@@ -15,6 +16,7 @@ export default function App() {
       <main className="flex-1">
         <Hero />
         <ValueProposition />
+        <IndustriesShowcase />
         <AccessAnywhere />
         <Industries />
         <Pricing />

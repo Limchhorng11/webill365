@@ -72,7 +72,7 @@ export default function ValueProposition() {
                   </p>
                   <div className="flex gap-3 pt-2">
                     <a href="/signup" className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-secondary font-semibold rounded-lg hover:bg-white/90 transition-colors">
-                      Learn More <ArrowRight size={16} />
+                      Get Started <ArrowRight size={16} />
                     </a>
                   </div>
                 </div>

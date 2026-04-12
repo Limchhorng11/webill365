@@ -150,15 +150,15 @@ export const content = {
   footer: {
     address: '#C168 TELA Office Building, Phnom Penh, Cambodia',
     email: 'info@webill365.com',
-    phone: '+855 23 900 530',
+    phone: '+85593815074',
     copyright: `Copyright \u00A9 ${new Date().getFullYear()} WeBill365. All rights reserved.`,
     poweredBy: 'Powered by KOSIGN (Cambodia)',
     social: {
       facebook: 'https://facebook.com/webill365',
     },
     appLinks: {
-      appStore: '#',
-      playStore: '#',
+      appStore: 'https://apps.apple.com/us/app/webill365/id6450245157',
+      playStore: 'https://play.google.com/store/apps/details?id=com.kosign.webill&pcampaignid=web_share',
     },
   },
 };

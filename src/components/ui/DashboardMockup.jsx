@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FileText, CreditCard, Users, Building2, BarChart3, Settings,
   Search, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
@@ -6,18 +7,26 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import webill365Logo from '../../assets/webill365_logo.png';
+import qrCodeImg from '../../assets/qrcode.png';
+import khqrLogo from '../../assets/KHQR.png';
 
 const initialBills = [
-  { no: 'ddd2',         mobile: '8551 699 9843', due: '08-Apr-2026', amount: '$27.50',  received: '$0.00',  remaining: '$27.50' },
-  { no: '2026-0050',    mobile: '8551 699 9843', due: '08-Apr-2026', amount: '$422.40', received: '$0.00',  remaining: '$422.40' },
-  { no: 'C516673',      mobile: '8551 283 9849', due: '08-Apr-2026', amount: '$27.50',  received: '$0.00',  remaining: '$27.50' },
-  { no: 'Testing 2026', mobile: '8551 283 9849', due: '08-Apr-2026', amount: '$81.40',  received: '$0.00',  remaining: '$81.40' },
-  { no: 'C516672',      mobile: '8551 283 9849', due: '08-Apr-2026', amount: '$0.01',   received: '$0.01',  remaining: '$0.00' },
-  { no: '01/Apri',      mobile: '8559 340 5909', due: '08-Apr-2026', amount: '$25.00',  received: '$25.00', remaining: '$0.00' },
-  { no: 'TT32',         mobile: '',              due: '08-Apr-2026', amount: '$25.00',  received: '$0.00',  remaining: '$25.00' },
-  { no: 'TT31',         mobile: '8551 298 7654', due: '08-Apr-2026', amount: '$27.50',  received: '$0.00',  remaining: '$27.50' },
-  { no: 'TT30',         mobile: '8559 6724 2179',due: '08-Apr-2026', amount: '$75.00',  received: '$0.00',  remaining: '$75.00' },
+  { no: 'INV-2026-001', customer: 'Raksa Vann',       mobile: '855 16 999 843', due: '08-Apr-2026', amount: 1300000, currency: 'KHR', status: 'Progress' },
+  { no: 'INV-2026-002', customer: 'Sokha Chhem',      mobile: '855 12 345 678', due: '10-Apr-2026', amount: 422.40,  currency: 'USD', status: 'Pending' },
+  { no: 'INV-2026-003', customer: 'Bopha Keo',        mobile: '855 77 283 984', due: '11-Apr-2026', amount: 750000,  currency: 'KHR', status: 'Paid' },
+  { no: 'INV-2026-004', customer: 'Dara Mok',         mobile: '855 96 340 590', due: '12-Apr-2026', amount: 81.40,   currency: 'USD', status: 'Progress' },
+  { no: 'INV-2026-005', customer: 'Nita Phan',        mobile: '855 10 672 421', due: '13-Apr-2026', amount: 250000,  currency: 'KHR', status: 'Paid' },
+  { no: 'INV-2026-006', customer: 'Veasna Long',      mobile: '855 15 298 765', due: '14-Apr-2026', amount: 27.50,   currency: 'USD', status: 'Pending' },
+  { no: 'INV-2026-007', customer: 'Channary Sok',     mobile: '855 69 124 335', due: '15-Apr-2026', amount: 500000,  currency: 'KHR', status: 'Progress' },
+  { no: 'INV-2026-008', customer: 'Phirun Oum',       mobile: '855 17 456 789', due: '15-Apr-2026', amount: 150.00,  currency: 'USD', status: 'Pending' },
+  { no: 'INV-2026-009', customer: 'Srey Leak Tep',    mobile: '855 89 321 654', due: '16-Apr-2026', amount: 75.00,   currency: 'USD', status: 'Paid' },
 ];
+
+const statusConfig = {
+  Pending:  { bg: 'bg-yellow-100', text: 'text-yellow-700', dot: 'bg-yellow-500' },
+  Progress: { bg: 'bg-blue-100',   text: 'text-blue-700',   dot: 'bg-blue-500' },
+  Paid:     { bg: 'bg-green-100',  text: 'text-green-700',  dot: 'bg-green-500' },
+};
 
 const sidebarItems = [
   { icon: FileText,    label: 'Bills',              active: true },
@@ -27,16 +36,33 @@ const sidebarItems = [
   { icon: BarChart3,   label: 'Reports',            active: false },
 ];
 
+function formatAmount(amount, currency) {
+  if (currency === 'KHR') {
+    return amount.toLocaleString('en-US');
+  }
+  return amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function StatusBadge({ status }) {
+  const cfg = statusConfig[status];
+  return (
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] md:text-[10px] font-semibold ${cfg.bg} ${cfg.text}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
+      {status}
+    </span>
+  );
+}
+
 export default function DashboardMockup() {
   const [bills, setBills] = useState(initialBills);
   const [showForm, setShowForm] = useState(false);
   const [selectedBill, setSelectedBill] = useState(null);
-  const [newBill, setNewBill] = useState({ no: '', mobile: '', amount: '' });
+  const [newBill, setNewBill] = useState({ no: '', customer: '', mobile: '', amount: '', status: 'Pending' });
   const [highlightIdx, setHighlightIdx] = useState(-1);
 
-  // Auto-dismiss bill preview after 4s
+  // Auto-dismiss bill preview after 4s (only for non-Progress bills)
   useEffect(() => {
-    if (!selectedBill) return;
+    if (!selectedBill || selectedBill.status === 'Progress') return;
     const timer = setTimeout(() => setSelectedBill(null), 4000);
     return () => clearTimeout(timer);
   }, [selectedBill]);
@@ -46,14 +72,15 @@ export default function DashboardMockup() {
     if (!newBill.no || !newBill.amount) return;
     const bill = {
       no: newBill.no,
+      customer: newBill.customer || 'Unknown',
       mobile: newBill.mobile || '',
       due: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '-'),
-      amount: `$${parseFloat(newBill.amount).toFixed(2)}`,
-      received: '$0.00',
-      remaining: `$${parseFloat(newBill.amount).toFixed(2)}`,
+      amount: parseFloat(newBill.amount),
+      currency: 'USD',
+      status: newBill.status,
     };
     setBills([bill, ...bills]);
-    setNewBill({ no: '', mobile: '', amount: '' });
+    setNewBill({ no: '', customer: '', mobile: '', amount: '', status: 'Pending' });
     setShowForm(false);
     setHighlightIdx(0);
     setTimeout(() => setHighlightIdx(-1), 2000);
@@ -64,10 +91,12 @@ export default function DashboardMockup() {
 
       {/* ── Sidebar ── */}
       <aside className="hidden md:flex w-[160px] lg:w-[180px] bg-[#F6F5FF] border-r border-gray-200 flex-col shrink-0">
-        <div className="flex items-center gap-2 px-3 py-3 border-b border-gray-200">
-          <Menu size={14} className="text-gray-400" />
-          <img src={webill365Logo} alt="WeBill365" className="h-[18px] w-auto" />
-          <span className="text-[8px] bg-primary-dark text-white px-1.5 py-0.5 rounded font-medium ml-auto whitespace-nowrap">WePoints</span>
+        <div className="flex flex-col gap-1.5 px-3 py-3 border-b border-gray-200">
+          <div className="flex items-center gap-2">
+            <Menu size={14} className="text-gray-400" />
+            <img src={webill365Logo} alt="WeBill365" className="h-[18px] w-auto" />
+          </div>
+          <span className="text-[8px] bg-primary/40 text-white px-1.5 py-0.5 rounded font-medium self-start ml-5 whitespace-nowrap">WePoints</span>
         </div>
         <nav className="flex-1 py-3 flex flex-col gap-0.5 px-2">
           {sidebarItems.map((item) => (
@@ -131,11 +160,11 @@ export default function DashboardMockup() {
               <tr className="text-gray-400 font-medium border-b border-gray-200">
                 <th className="w-6 py-2 px-2"><input type="checkbox" className="w-3 h-3 rounded border-gray-300 pointer-events-none" readOnly /></th>
                 <th className="text-left py-2 px-2 font-medium whitespace-nowrap">Bill No.&#8645;</th>
-                <th className="text-left py-2 px-2 font-medium whitespace-nowrap hidden sm:table-cell">Mobile&#8645;</th>
+                <th className="text-left py-2 px-2 font-medium whitespace-nowrap hidden sm:table-cell">Customer&#8645;</th>
+                <th className="text-left py-2 px-2 font-medium whitespace-nowrap hidden lg:table-cell">Mobile&#8645;</th>
                 <th className="text-left py-2 px-2 font-medium whitespace-nowrap hidden md:table-cell">Due Date&#8645;</th>
                 <th className="text-right py-2 px-2 font-medium whitespace-nowrap">Amount&#8645;</th>
-                <th className="text-right py-2 px-2 font-medium whitespace-nowrap hidden lg:table-cell">Received&#8645;</th>
-                <th className="text-right py-2 px-2 font-medium whitespace-nowrap hidden sm:table-cell">Remaining&#8645;</th>
+                <th className="text-center py-2 px-2 font-medium whitespace-nowrap">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -150,11 +179,15 @@ export default function DashboardMockup() {
                 >
                   <td className="py-2.5 px-2"><input type="checkbox" className="w-3 h-3 rounded border-gray-300 pointer-events-none" readOnly /></td>
                   <td className="py-2.5 px-2 text-gray-800 font-medium">{bill.no}</td>
-                  <td className="py-2.5 px-2 text-gray-600 hidden sm:table-cell">{bill.mobile}</td>
+                  <td className="py-2.5 px-2 text-gray-600 hidden sm:table-cell">{bill.customer}</td>
+                  <td className="py-2.5 px-2 text-gray-600 hidden lg:table-cell">{bill.mobile}</td>
                   <td className="py-2.5 px-2 text-gray-600 hidden md:table-cell">{bill.due}</td>
-                  <td className="py-2.5 px-2 text-gray-800 text-right">{bill.amount}</td>
-                  <td className="py-2.5 px-2 text-gray-600 text-right hidden lg:table-cell">{bill.received}</td>
-                  <td className={`py-2.5 px-2 text-right font-medium hidden sm:table-cell ${bill.remaining === '$0.00' ? 'text-green-600' : 'text-gray-800'}`}>{bill.remaining}</td>
+                  <td className="py-2.5 px-2 text-gray-800 text-right font-medium">
+                    {formatAmount(bill.amount, bill.currency)} <span className="text-gray-400 text-[9px]">{bill.currency}</span>
+                  </td>
+                  <td className="py-2.5 px-2 text-center">
+                    <StatusBadge status={bill.status} />
+                  </td>
                 </motion.tr>
               ))}
             </tbody>
@@ -202,9 +235,18 @@ export default function DashboardMockup() {
                   <input
                     value={newBill.no}
                     onChange={(e) => setNewBill({ ...newBill, no: e.target.value })}
-                    placeholder="e.g. INV-2026-001"
+                    placeholder="e.g. INV-2026-010"
                     className="w-full mt-0.5 md:mt-1 px-2 md:px-3 py-1.5 md:py-2.5 border border-gray-200 rounded-md md:rounded-lg text-[10px] md:text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary"
                     autoFocus
+                  />
+                </div>
+                <div>
+                  <label className="text-[9px] md:text-xs font-medium text-gray-500 uppercase tracking-wide">Customer Name</label>
+                  <input
+                    value={newBill.customer}
+                    onChange={(e) => setNewBill({ ...newBill, customer: e.target.value })}
+                    placeholder="e.g. Sokha Chhem"
+                    className="w-full mt-0.5 md:mt-1 px-2 md:px-3 py-1.5 md:py-2.5 border border-gray-200 rounded-md md:rounded-lg text-[10px] md:text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary"
                   />
                 </div>
                 <div>
@@ -227,6 +269,19 @@ export default function DashboardMockup() {
                     className="w-full mt-0.5 md:mt-1 px-2 md:px-3 py-1.5 md:py-2.5 border border-gray-200 rounded-md md:rounded-lg text-[10px] md:text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary"
                   />
                 </div>
+                <div>
+                  <label className="text-[9px] md:text-xs font-medium text-gray-500 uppercase tracking-wide">Status</label>
+                  <select
+                    value={newBill.status}
+                    onChange={(e) => setNewBill({ ...newBill, status: e.target.value })}
+                    className="w-full mt-0.5 md:mt-1 px-2 md:px-3 py-1.5 md:py-2.5 border border-gray-200 rounded-md md:rounded-lg text-[10px] md:text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary bg-white appearance-none cursor-pointer"
+                    style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 8px center' }}
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="Progress">Progress</option>
+                    <option value="Paid">Paid</option>
+                  </select>
+                </div>
               </div>
 
               <div className="flex gap-2 md:gap-3 px-3 md:px-5 pb-3 md:pb-5">
@@ -242,42 +297,47 @@ export default function DashboardMockup() {
         )}
       </AnimatePresence>
 
-      {/* ═══════ BILL PREVIEW POPUP ═══════ */}
-      <AnimatePresence>
-        {selectedBill && (
+      {/* ═══════ BILL PREVIEW POPUP (portaled to body for fullscreen) ═══════ */}
+      {selectedBill && createPortal(
+        <AnimatePresence>
           <motion.div
+            key="bill-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 bg-black/20 flex items-start justify-center pt-4 px-2 rounded-[inherit] overflow-hidden"
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="fixed inset-0 z-[9999] bg-black/40 flex items-start sm:items-center justify-center py-8 sm:py-12 px-4 overflow-auto"
             onClick={() => setSelectedBill(null)}
           >
             <motion.div
-              initial={{ scale: 0.9, y: 10 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 10 }}
+              initial={{ scale: 0.95, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 30 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-xl md:rounded-2xl shadow-2xl w-[90%] max-w-[250px] md:max-w-[380px] overflow-hidden"
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-[400px] overflow-hidden my-auto"
             >
-              {/* Invoice header */}
-              <div className="bg-primary px-3 md:px-5 py-1.5 md:py-3 flex items-center justify-between">
-                <img src={webill365Logo} alt="WeBill365" className="h-[10px] md:h-[16px] brightness-0 invert" />
-                <button onClick={() => setSelectedBill(null)} className="text-white/70 hover:text-white cursor-pointer"><X size={11} className="md:!w-4 md:!h-4" /></button>
+              {/* Header */}
+              <div className="bg-primary px-5 py-3.5 flex items-center justify-between">
+                <img src={webill365Logo} alt="WeBill365" className="h-[18px] brightness-0 invert" />
+                <button onClick={() => setSelectedBill(null)} className="text-white/70 hover:text-white cursor-pointer"><X size={18} /></button>
               </div>
 
-              {/* Invoice body */}
-              <div className="p-3 md:p-5">
-                <div className="flex items-center justify-between mb-3 md:mb-5">
+              {/* Bill info */}
+              <div className="p-5">
+                <div className="flex items-center justify-between mb-5">
                   <div>
-                    <p className="text-[8px] md:text-xs text-gray-400 uppercase tracking-wide">Bill No.</p>
-                    <p className="text-xs md:text-lg font-bold text-gray-900">{selectedBill.no}</p>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">Bill No.</p>
+                    <p className="text-lg font-bold text-gray-900">{selectedBill.no}</p>
                   </div>
-                  <div className={`px-2 md:px-3 py-0.5 md:py-1 rounded-full text-[8px] md:text-xs font-semibold ${selectedBill.remaining === '$0.00' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
-                    {selectedBill.remaining === '$0.00' ? 'Paid' : 'Pending'}
-                  </div>
+                  <StatusBadge status={selectedBill.status} />
                 </div>
 
-                <div className="space-y-2 md:space-y-3 text-[10px] md:text-sm">
+                <div className="space-y-3 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-gray-400">Customer</span>
+                    <span className="text-gray-800 font-medium">{selectedBill.customer}</span>
+                  </div>
                   {selectedBill.mobile && (
                     <div className="flex justify-between">
                       <span className="text-gray-400">Mobile</span>
@@ -290,33 +350,57 @@ export default function DashboardMockup() {
                   </div>
                   <div className="border-t border-dashed border-gray-200 my-2" />
                   <div className="flex justify-between">
-                    <span className="text-gray-400">Bill Amount</span>
-                    <span className="text-gray-900 font-bold">{selectedBill.amount}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Received</span>
-                    <span className="text-green-600 font-medium">{selectedBill.received}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Remaining</span>
-                    <span className={`font-bold ${selectedBill.remaining === '$0.00' ? 'text-green-600' : 'text-secondary'}`}>{selectedBill.remaining}</span>
+                    <span className="text-gray-400">Amount</span>
+                    <span className="text-gray-900 font-bold">{formatAmount(selectedBill.amount, selectedBill.currency)} {selectedBill.currency}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Auto-dismiss progress bar */}
-              <div className="h-1 bg-gray-100">
-                <motion.div
-                  className="h-full bg-primary rounded-full"
-                  initial={{ width: '100%' }}
-                  animate={{ width: '0%' }}
-                  transition={{ duration: 4, ease: 'linear' }}
-                />
-              </div>
+              {/* ── KHQR card for Progress status ── */}
+              {selectedBill.status === 'Progress' && (
+                <div className="mx-5 mb-5 rounded-[16px] shadow-[0_2px_16px_rgba(0,0,0,0.08)] bg-white">
+                  {/* KHQR logo */}
+                  <div className="px-5 h-[60px] flex items-center justify-center bg-[#E21A1A] rounded-t-[16px]">
+                    <img src={khqrLogo} alt="KHQR" className="h-8 w-auto" />
+                  </div>
+
+                  {/* Name + amount */}
+                  <div className="px-6 pt-5 pb-4">
+                    <p className="text-gray-600 text-sm">{selectedBill.customer}</p>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <span className="text-[32px] font-bold text-gray-900 leading-tight">{formatAmount(selectedBill.amount, selectedBill.currency)}</span>
+                      <span className="text-gray-400 text-base font-medium">{selectedBill.currency}</span>
+                    </div>
+                  </div>
+
+                  {/* Dashed divider */}
+                  <div className="px-5">
+                    <div className="border-t-[1.5px] border-dashed border-gray-300" />
+                  </div>
+
+                  {/* QR Code image */}
+                  <div className="p-5 flex justify-center">
+                    <img src={qrCodeImg} alt="KHQR Code" className="w-full max-w-[260px] rounded-md" />
+                  </div>
+                </div>
+              )}
+
+              {/* Auto-dismiss progress bar (non-Progress only) */}
+              {selectedBill.status !== 'Progress' && (
+                <div className="h-1 bg-gray-100">
+                  <motion.div
+                    className="h-full bg-primary rounded-full"
+                    initial={{ width: '100%' }}
+                    animate={{ width: '0%' }}
+                    transition={{ duration: 4, ease: 'linear' }}
+                  />
+                </div>
+              )}
             </motion.div>
           </motion.div>
-        )}
-      </AnimatePresence>
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 }

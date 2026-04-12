@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Play, X, ChevronDown } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import Button from '../ui/Button';
 import Badge from '../ui/Badge';
 import { ContainerScroll } from '../ui/container-scroll-animation';
@@ -11,7 +11,7 @@ import { content } from '../../data/content';
 import flagKH from '../../assets/KH.png';
 
 export default function Hero() {
-  const { badge, headline, cta } = content.hero;
+  const { badge, cta } = content.hero;
   const [showDemo, setShowDemo] = useState(false);
 
   return (
